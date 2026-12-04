@@ -1,0 +1,8 @@
+node_modules/
+.env
+uploads/
+.DS_Store
+*.log
+data/site-config.json
+data/leads-excel.csv
+data/support-chats.json

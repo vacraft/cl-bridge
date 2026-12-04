@@ -1,0 +1,19 @@
+{
+  "name": "cloud-bridge-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "bash scripts/check-site.sh"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.22.2",
+    "multer": "^2.2.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  }
+}

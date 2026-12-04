@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>Админ-панель - Облачный Мост</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicons/favicon.svg" />
+    <link rel="icon" type="image/png" href="assets/favicons/favicon-96x96.png" sizes="96x96" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="icon" href="assets/favicons/favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/favicons/apple-touch-icon.png" />
+    <link rel="manifest" href="assets/favicons/site.webmanifest" />
+    <meta name="theme-color" content="#f4f7fa" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body { background: #edf6ff; }
+      .admin-wrap { padding: 2rem 0 3rem; }
+      .admin-grid { display: grid; gap: 1rem; }
+      .admin-card { background: #fff; border: 1px solid #d7e9f8; border-radius: 18px; padding: 1rem; }
+      .admin-card h2 { font-size: 1.1rem; }
+      .admin-form { display: grid; gap: 0.8rem; }
+      .admin-form label { display: grid; gap: 0.32rem; font-weight: 700; }
+      .admin-form input, .admin-form textarea { font: inherit; border: 1px solid #bfdcf4; border-radius: 10px; padding: 0.7rem; }
+      .admin-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+      .admin-actions-between { justify-content: space-between; align-items: center; }
+      .hint { color: #4a5f76; font-size: 0.9rem; }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 0.45rem 0.8rem;
+        border-radius: 999px;
+        border: 1px solid #c7def3;
+        background: #f5fbff;
+        color: #285171;
+        font-weight: 700;
+      }
+      .status-pill.is-warning {
+        border-color: #f1d38a;
+        background: #fff8e7;
+        color: #7b5a12;
+      }
+      .admin-shortcuts {
+        display: grid;
+        gap: 0.45rem;
+      }
+      .editor-list { display: grid; gap: 0.8rem; }
+      .editor-item {
+        border: 1px solid #d5e8f9;
+        border-radius: 12px;
+        padding: 0.8rem;
+        display: grid;
+        gap: 0.55rem;
+        background: #f8fcff;
+      }
+      .editor-row { display: grid; gap: 0.32rem; }
+      .thumb {
+        width: 100%;
+        max-width: 260px;
+        height: 140px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #c4dff5;
+      }
+      .danger {
+        border-color: #efb3b3;
+        color: #9f2222;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        padding: 0.7rem;
+        background: #fff;
+        border: 1px solid #d7e9f8;
+        border-radius: 14px;
+        position: sticky;
+        top: 92px;
+        z-index: 9;
+      }
+      .tab-btn {
+        border: 1px solid #c7def3;
+        background: #f5fbff;
+        color: #224969;
+        border-radius: 10px;
+        padding: 0.55rem 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .tab-btn.is-active {
+        background: linear-gradient(135deg, #1e90e6, #0b6db7);
+        color: #fff;
+        border-color: transparent;
+      }
+      .tab-pane { display: none; }
+      .tab-pane.is-active { display: grid; gap: 1rem; }
+      @media (max-width: 980px) {
+        .tabs { top: 74px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <strong>Админ-панель сайта</strong>
+        <div class="admin-actions">
+          <a href="index.html" class="btn btn-outline" target="_blank" rel="noreferrer">Открыть сайт</a>
+          <button class="btn btn-outline" id="reload-config-btn" type="button">Загрузить с сервера</button>
+          <button class="btn btn-outline danger" id="logout-btn" type="button">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-wrap">
+      <div class="container admin-grid">
+        <div class="tabs" role="tablist" aria-label="Разделы админки">
+          <button class="tab-btn is-active" data-tab-target="services" type="button">Услуги и цены</button>
+          <button class="tab-btn" data-tab-target="about" type="button">О компании</button>
+          <button class="tab-btn" data-tab-target="video" type="button">Видео</button>
+          <button class="tab-btn" data-tab-target="steps" type="button">Этапы</button>
+          <button class="tab-btn" data-tab-target="reviews" type="button">Отзывы</button>
+          <button class="tab-btn" data-tab-target="guarantees" type="button">Гарантии</button>
+          <button class="tab-btn" data-tab-target="cases" type="button">Кейсы</button>
+          <button class="tab-btn" data-tab-target="faq" type="button">FAQ</button>
+          <button class="tab-btn" data-tab-target="calculator" type="button">Калькулятор</button>
+          <button class="tab-btn" data-tab-target="contacts" type="button">Контакты</button>
+        </div>
+
+        <form class="admin-form" id="admin-form">
+          <section class="tab-pane is-active" data-tab-content="services">
+            <section class="admin-card">
+              <div class="admin-actions admin-actions-between">
+                <div class="admin-shortcuts">
+                  <strong>Быстрая работа с сайтом</strong>
+                  <span class="hint">После правок нажми "Сохранить изменения", затем открой сайт в новой вкладке и проверь результат.</span>
+                </div>
+                <span class="status-pill" id="changes-indicator">Все изменения сохранены</span>
+              </div>
+            </section>
+
+            <section class="admin-card">
+              <h2>Услуги и цены</h2>
+              <p class="hint">Карточка на главной и страница "Подробнее" редактируются вместе. Цена показывается в блоке "Услуги и цены".</p>
+              <div id="services-editor" class="editor-list"></div>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="about">
+            <section class="admin-card">
+              <h2>Главный экран</h2>
+              <label>Заголовок <textarea rows="2" name="heroTitle"></textarea></label>
+              <label>Текст <textarea rows="3" name="heroText"></textarea></label>
+              <label>Текст основной кнопки <input name="heroPrimaryCta" /></label>
+              <p class="hint">Бейджи на главном экране</p>
+              <div id="hero-badges-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-hero-badge-btn" type="button">Добавить бейдж</button>
+            </section>
+
+            <section class="admin-card">
+              <h2>SAURES</h2>
+              <label>Заголовок SAURES <input name="sauresTitle" /></label>
+              <label>Текст SAURES <textarea rows="3" name="sauresText"></textarea></label>
+              <label>Ссылка SAURES <input name="sauresLink" /></label>
+            </section>
+
+            <section class="admin-card">
+              <h2>О компании</h2>
+              <label>Подзаголовок <input name="aboutEyebrow" /></label>
+              <label>Заголовок <input name="aboutTitle" /></label>
+              <label>Текст о компании <textarea rows="4" name="aboutText"></textarea></label>
+              <p class="hint">Преимущества компании</p>
+              <div id="advantages-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-advantage-btn" type="button">Добавить преимущество</button>
+            </section>
+
+            <section class="admin-card">
+              <h2>Блок доверия</h2>
+              <label>Подзаголовок (eyebrow) <input name="trustEyebrow" /></label>
+              <label>Заголовок <input name="trustTitle" /></label>
+              <p class="hint">Иконки фиксированные (как в макете), здесь редактируется только текст пунктов.</p>
+              <div id="trust-items-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-trust-item-btn" type="button">Добавить пункт доверия</button>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="video">
+            <section class="admin-card">
+              <h2>Видео</h2>
+              <label>Подзаголовок (eyebrow) <input name="videoEyebrow" /></label>
+              <label>Название видео <input name="videoTitle" /></label>
+              <label>Путь к видео или URL <input name="videoSrc" /></label>
+              <label>Выбрать видеофайл
+                <input id="video-file-input" type="file" accept="video/*" />
+              </label>
+              <div class="admin-actions">
+                <button class="btn btn-outline" id="upload-video-btn" type="button">Загрузить видео</button>
+                <span class="hint" id="video-upload-status"></span>
+              </div>
+              <video id="video-preview" class="promo-video" controls preload="metadata" style="max-height: 320px;"></video>
+              <p class="hint">Пример локального пути: <strong>assets/media/setup-video.mp4</strong></p>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="steps">
+            <section class="admin-card">
+              <h2>Этапы работы</h2>
+              <div id="steps-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-step-btn" type="button">Добавить этап</button>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="reviews">
+            <section class="admin-card">
+              <h2>Отзывы клиентов</h2>
+              <div id="reviews-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-review-btn" type="button">Добавить отзыв</button>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="guarantees">
+            <section class="admin-card">
+              <h2>Блок Гарантии</h2>
+              <label>Подзаголовок (eyebrow) <input name="guaranteesEyebrow" /></label>
+              <label>Заголовок <input name="guaranteesTitle" /></label>
+              <div id="guarantees-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-guarantee-btn" type="button">Добавить гарантию</button>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="cases">
+            <section class="admin-card">
+              <h2>Блок Кейсы до/после</h2>
+              <label>Подзаголовок (eyebrow) <input name="casesEyebrow" /></label>
+              <label>Заголовок <input name="casesTitle" /></label>
+              <p class="hint">Для каждого кейса можно добавить две картинки: до и после. Рекомендуемый размер: <strong>1200×800 px</strong> (соотношение 3:2), JPG/WebP.</p>
+              <div id="cases-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-case-btn" type="button">Добавить кейс</button>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="faq">
+            <section class="admin-card">
+              <h2>Блок FAQ</h2>
+              <label>Подзаголовок (eyebrow) <input name="faqEyebrow" /></label>
+              <label>Заголовок <input name="faqTitle" /></label>
+              <div id="faq-editor" class="editor-list"></div>
+              <button class="btn btn-outline" id="add-faq-btn" type="button">Добавить вопрос</button>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="calculator">
+            <section class="admin-card">
+              <h2>Блок Калькулятор</h2>
+              <label>Подзаголовок (eyebrow) <input name="calcEyebrow" /></label>
+              <label>Заголовок <input name="calcTitle" /></label>
+              <label>Лейбл: Услуга <input name="calcServiceLabel" /></label>
+              <label>Лейбл: Тип объекта <input name="calcObjectLabel" /></label>
+              <label>Лейбл: Срочность <input name="calcUrgencyLabel" /></label>
+              <label>Подпись результата <input name="calcResultLabel" /></label>
+              <label>Текст под результатом <textarea rows="2" name="calcResultNote"></textarea></label>
+            </section>
+
+            <section class="admin-card">
+              <h2>Опции калькулятора</h2>
+              <label>Услуга: вода <input name="calcServiceWaterLabel" /></label>
+              <label>Услуга: тепло <input name="calcServiceHeatLabel" /></label>
+              <label>Услуга: сантехника <input name="calcServicePlumbingLabel" /></label>
+              <label>Услуга: умный дом <input name="calcServiceSmartLabel" /></label>
+              <label>Услуга: защита от протечки <input name="calcServiceLeakLabel" /></label>
+              <label>Объект: квартира <input name="calcObjectFlatLabel" /></label>
+              <label>Объект: дом <input name="calcObjectHouseLabel" /></label>
+              <label>Объект: коммерция <input name="calcObjectOfficeLabel" /></label>
+              <label>Срочность: планово <input name="calcUrgencyNormalLabel" /></label>
+              <label>Срочность: срочно <input name="calcUrgencyFastLabel" /></label>
+            </section>
+
+            <section class="admin-card">
+              <h2>Числовые настройки расчета</h2>
+              <label>База: вода (₽) <input name="calcBaseWater" type="number" step="1" min="500" /></label>
+              <label>База: тепло (₽) <input name="calcBaseHeat" type="number" step="1" min="500" /></label>
+              <label>База: сантехника (₽) <input name="calcBasePlumbing" type="number" step="1" min="500" /></label>
+              <label>База: умный дом (₽) <input name="calcBaseSmart" type="number" step="1" min="500" /></label>
+              <label>База: защита от протечки (₽) <input name="calcBaseLeak" type="number" step="1" min="500" /></label>
+              <label>Коэфф. дом <input name="calcObjectHouseMultiplier" type="number" step="0.01" min="1" /></label>
+              <label>Коэфф. коммерция <input name="calcObjectOfficeMultiplier" type="number" step="0.01" min="1" /></label>
+              <label>Коэфф. срочность <input name="calcUrgencyFastMultiplier" type="number" step="0.01" min="1" /></label>
+              <label>Диапазон max (множитель) <input name="calcRangeMultiplier" type="number" step="0.01" min="1.05" /></label>
+            </section>
+          </section>
+
+          <section class="tab-pane" data-tab-content="contacts">
+            <section class="admin-card">
+              <h2>Контакты и SEO</h2>
+              <label>Title <input name="metaTitle" /></label>
+              <label>Description <textarea rows="2" name="metaDescription"></textarea></label>
+              <label>Регион <input name="region" /></label>
+              <label>Телефон (как показывать) <input name="phoneDisplay" /></label>
+              <label>Телефон (только цифры) <input name="phoneRaw" /></label>
+              <label>Email <input name="email" /></label>
+              <label>Режим работы <input name="workSchedule" /></label>
+            </section>
+
+            <section class="admin-card">
+              <h2>Футер и реквизиты</h2>
+              <label>Слоган <input name="slogan" /></label>
+              <label>ИНН <input name="inn" /></label>
+              <label>ОГРНИП <input name="ogrnip" /></label>
+            </section>
+
+            <section class="admin-card">
+              <h2>Архив заявок</h2>
+              <p class="hint">Основной учет заявок можно вести в Google Sheets в реальном времени. Этот файл ниже остается локальным резервным архивом заявок с сайта.</p>
+              <div class="admin-actions">
+                <a class="btn btn-outline" href="/api/admin/leads-export">Скачать реестр заявок</a>
+              </div>
+            </section>
+          </section>
+
+          <div class="admin-actions">
+            <button class="btn btn-primary" type="submit">Сохранить изменения</button>
+            <button class="btn btn-outline" id="reset-btn" type="button">Сбросить к шаблону</button>
+            <span class="hint" id="save-status"></span>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script src="admin.js?v=20260424-13"></script>
+  </body>
+</html>

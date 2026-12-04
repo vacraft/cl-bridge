@@ -1,0 +1,22 @@
+{
+  "name": "Облачный Мост",
+  "short_name": "Облачный Мост",
+  "icons": [
+    {
+      "src": "/assets/favicons/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/favicons/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "theme_color": "#f4f7fa",
+  "background_color": "#ffffff",
+  "start_url": "/",
+  "display": "standalone"
+}
